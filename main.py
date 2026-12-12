@@ -116,3 +116,15 @@ print("\n--- ZENVORA BLOCK TEST ---")
 print("Block number:", test_block.number)
 print("Block hash:", test_block.hash)
 print("Previous hash:", test_block.previous_hash)
+# ZENVORA SECOND BLOCK TEST
+
+second_block = Block(
+    2,
+    ["Bob sent 5 ZNV to Charlie"],
+    test_block.hash
+)
+
+print("\n--- SECOND BLOCK TEST ---")
+print("Block number:", second_block.number)
+print("Previous block hash:", second_block.previous_hash)
+print("New block hash:", second_block.hash)
