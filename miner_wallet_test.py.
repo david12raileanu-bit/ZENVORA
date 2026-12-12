@@ -1,0 +1,97 @@
+
+# ZENVORA MINER WALLET TEST
+
+import hashlib
+import json
+import time
+
+MAX_SUPPLY = 20_000_000 * 100_000_000
+INITIAL_REWARD = 40 * 100_000_000
+HALVING_INTERVAL = 250_000
+UNITS_PER_COIN = 100_000_000
+
+
+def format_znv(amount):
+    whole = amount // UNITS_PER_COIN
+    fraction = amount % UNITS_PER_COIN
+    return f"{whole:,}.{fraction:08d} ZNV"
+
+
+def calculate_reward(height, total_mined):
+    if height < 1 or total_mined >= MAX_SUPPLY:
+        return 0
+
+    halvings = (height - 1) // HALVING_INTERVAL
+    reward = INITIAL_REWARD >> halvings
+
+    return min(reward, MAX_SUPPLY - total_mined)
+
+
+class Wallet:
+    def __init__(self, name):
+        self.name = name
+        self.balance = 0
+
+    def receive_reward(self, amount):
+        self.balance += amount
+
+
+class Block:
+    def __init__(self, number, reward, previous_hash):
+        self.number = number
+        self.reward = reward
+        self.timestamp = time.time()
+        self.previous_hash = previous_hash
+        self.nonce = 0
+        self.hash = ""
+
+    def calculate_hash(self):
+        data = json.dumps({
+            "number": self.number,
+            "reward": self.reward,
+            "timestamp": self.timestamp,
+            "previous_hash": self.previous_hash,
+            "nonce": self.nonce
+        }, sort_keys=True)
+
+        return hashlib.sha256(data.encode()).hexdigest()
+
+
+def mine_block(block, difficulty=3):
+    target = "0" * difficulty
+
+    while True:
+        block.hash = block.calculate_hash()
+
+        if block.hash.startswith(target):
+            return True
+
+        block.nonce += 1
+
+
+# Create the miner's wallet
+miner = Wallet("ZENVORA Miner")
+
+total_mined = 0
+previous_hash = "0" * 64
+
+# Mine three blocks
+for height in range(1, 4):
+
+    reward = calculate_reward(height, total_mined)
+
+    block = Block(height, reward, previous_hash)
+
+    if mine_block(block):
+        miner.receive_reward(block.reward)
+        total_mined += block.reward
+        previous_hash = block.hash
+
+        print("\nBlock mined:", block.number)
+        print("Reward received:", format_znv(reward))
+        print("Miner balance:", format_znv(miner.balance))
+
+print("\n--- ZENVORA MINER SUMMARY ---")
+print("Miner:", miner.name)
+print("Final balance:", format_znv(miner.balance))
+print("Total supply mined:", format_znv(total_mined))
