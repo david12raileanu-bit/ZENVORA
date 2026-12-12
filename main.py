@@ -128,3 +128,34 @@ print("\n--- SECOND BLOCK TEST ---")
 print("Block number:", second_block.number)
 print("Previous block hash:", second_block.previous_hash)
 print("New block hash:", second_block.hash)
+
+def validate_block(block, previous_block=None):
+    # Recreate the block's original data
+    block_data = json.dumps({
+        "number": block.number,
+        "transactions": block.transactions,
+        "timestamp": block.timestamp,
+        "previous_hash": block.previous_hash
+    }, sort_keys=True)
+
+    # Calculate its hash again
+    calculated_hash = hashlib.sha256(
+        block_data.encode()
+    ).hexdigest()
+
+    # Check whether the hash is correct
+    if calculated_hash != block.hash:
+        return False
+
+    # Check whether it links to the previous block
+    if previous_block is not None:
+        if block.previous_hash != previous_block.hash:
+            return False
+
+    return True
+
+
+print("\n--- ZENVORA BLOCKCHAIN VALIDATION ---")
+
+print("Block 1 valid:", validate_block(test_block))
+print("Block 2 valid:", validate_block(second_block, test_block))
