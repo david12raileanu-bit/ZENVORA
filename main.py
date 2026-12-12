@@ -183,3 +183,37 @@ nonce, mining_hash = mine_demo("ZENVORA BLOCK")
 print("Mining successful!")
 print("Nonce:", nonce)
 print("Mined hash:", mining_hash)
+
+# ZENVORA BLOCK MINING
+
+def mine_block(block, difficulty=3):
+    nonce = 0
+    target = "0" * difficulty
+
+    while True:
+        block_data = json.dumps({
+            "number": block.number,
+            "transactions": block.transactions,
+            "timestamp": block.timestamp,
+            "previous_hash": block.previous_hash,
+            "nonce": nonce
+        }, sort_keys=True)
+
+        block_hash = hashlib.sha256(
+            block_data.encode()
+        ).hexdigest()
+
+        if block_hash.startswith(target):
+            return nonce, block_hash
+
+        nonce += 1
+
+
+print("\n--- ZENVORA BLOCK MINING ---")
+
+nonce, mined_hash = mine_block(second_block)
+
+print("Block mined successfully!")
+print("Block number:", second_block.number)
+print("Nonce:", nonce)
+print("Mined hash:", mined_hash)
