@@ -159,3 +159,27 @@ print("\n--- ZENVORA BLOCKCHAIN VALIDATION ---")
 
 print("Block 1 valid:", validate_block(test_block))
 print("Block 2 valid:", validate_block(second_block, test_block))
+
+# ZENVORA PROOF OF WORK MINING TEST
+
+def mine_demo(data, difficulty=3):
+    target = "0" * difficulty
+    nonce = 0
+
+    while True:
+        candidate = f"{data}{nonce}".encode()
+        block_hash = hashlib.sha256(candidate).hexdigest()
+
+        if block_hash.startswith(target):
+            return nonce, block_hash
+
+        nonce += 1
+
+
+print("\n--- ZENVORA MINING TEST ---")
+
+nonce, mining_hash = mine_demo("ZENVORA BLOCK")
+
+print("Mining successful!")
+print("Nonce:", nonce)
+print("Mined hash:", mining_hash)
