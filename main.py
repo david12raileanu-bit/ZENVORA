@@ -250,7 +250,7 @@ zenvora_chain = Blockchain()
 
 zenvora_chain.add_block(["Alice sent 10 ZNV to Bob"])
 zenvora_chain.add_block(["Bob sent 3 ZNV to Charlie"])
-
+zenvora_chain.add_block(transactions)
 print("\n--- ZENVORA BLOCKCHAIN TEST ---")
 print("Total blocks:", len(zenvora_chain.chain))
 print("Blockchain valid:", zenvora_chain.is_chain_valid())
