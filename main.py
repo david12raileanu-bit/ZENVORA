@@ -200,3 +200,9 @@ print("Block mined successfully!")
 print("Block number:", second_block.number)
 print("Nonce:", nonce)
 print("Mined hash:", mined_hash)
+print("Stored block hash:", second_block.hash)
+
+print(
+    "Block valid after mining:",
+    validate_block(second_block, test_block)
+)
