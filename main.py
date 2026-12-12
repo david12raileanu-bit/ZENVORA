@@ -206,6 +206,7 @@ print(
     "Block valid after mining:",
     validate_block(second_block, test_block)
 # ZENVORA BLOCKCHAIN
+)
 
 class Blockchain:
 
