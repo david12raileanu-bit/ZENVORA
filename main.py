@@ -42,7 +42,7 @@ def show_balances():
     for name, balance in wallets.items():
         print(name + ":", format_znv(balance))
 
-
+transactions = []
 def transfer(sender, receiver, amount_units):
 
     if sender not in wallets or receiver not in wallets:
@@ -63,7 +63,7 @@ def transfer(sender, receiver, amount_units):
 
     wallets[sender] -= amount_units
     wallets[receiver] += amount_units
-
+    transactions.append((sender, receiver, amount_units))
     print("\nSUCCESS: ZNV transferred!")
 
 
