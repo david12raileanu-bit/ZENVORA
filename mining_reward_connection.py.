@@ -1,0 +1,94 @@
+
+# ZENVORA MINING + REWARD CONNECTION
+
+import hashlib
+import json
+import time
+
+MAX_SUPPLY = 20_000_000 * 100_000_000
+INITIAL_REWARD = 40 * 100_000_000
+HALVING_INTERVAL = 250_000
+UNITS_PER_COIN = 100_000_000
+
+
+def format_znv(amount):
+    whole = amount // UNITS_PER_COIN
+    fraction = amount % UNITS_PER_COIN
+    return f"{whole:,}.{fraction:08d} ZNV"
+
+
+def calculate_reward(block_height, total_mined):
+    if block_height < 1 or total_mined >= MAX_SUPPLY:
+        return 0
+
+    halvings = (block_height - 1) // HALVING_INTERVAL
+    reward = INITIAL_REWARD >> halvings
+
+    return min(reward, MAX_SUPPLY - total_mined)
+
+
+class Block:
+    def __init__(self, number, transactions, reward, previous_hash):
+        self.number = number
+        self.transactions = transactions
+        self.reward = reward
+        self.timestamp = time.time()
+        self.previous_hash = previous_hash
+        self.nonce = 0
+        self.hash = ""
+
+    def calculate_hash(self):
+        block_data = json.dumps({
+            "number": self.number,
+            "transactions": self.transactions,
+            "reward": self.reward,
+            "timestamp": self.timestamp,
+            "previous_hash": self.previous_hash,
+            "nonce": self.nonce
+        }, sort_keys=True)
+
+        return hashlib.sha256(block_data.encode()).hexdigest()
+
+
+def mine_block(block, difficulty=3):
+    target = "0" * difficulty
+
+    while True:
+        block.hash = block.calculate_hash()
+
+        if block.hash.startswith(target):
+            return
+
+        block.nonce += 1
+
+
+# Start the ZENVORA test blockchain
+chain = []
+total_mined = 0
+previous_hash = "0" * 64
+
+# Mine three test blocks
+for height in range(1, 4):
+    reward = calculate_reward(height, total_mined)
+
+    block = Block(
+        height,
+        [{"sender": "Alice", "receiver": "Bob", "amount": 10}],
+        reward,
+        previous_hash
+    )
+
+    mine_block(block)
+
+    total_mined += block.reward
+    chain.append(block)
+    previous_hash = block.hash
+
+    print("\nBlock:", block.number)
+    print("Reward:", format_znv(block.reward))
+    print("Hash:", block.hash)
+
+print("\n--- ZENVORA MINING SUMMARY ---")
+print("Blocks mined:", len(chain))
+print("Total ZNV mined:", format_znv(total_mined))
+print("Maximum supply:", format_znv(MAX_SUPPLY))
