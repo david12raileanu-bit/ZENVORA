@@ -89,23 +89,29 @@ import hashlib
 import json
 import time
 
+
 class Block:
     def __init__(self, number, transactions, previous_hash):
         self.number = number
         self.transactions = transactions
         self.timestamp = time.time()
         self.previous_hash = previous_hash
+        self.nonce = 0
+        self.hash = self.calculate_hash()
 
+    def calculate_hash(self):
         block_data = json.dumps({
             "number": self.number,
             "transactions": self.transactions,
             "timestamp": self.timestamp,
-            "previous_hash": self.previous_hash
+            "previous_hash": self.previous_hash,
+            "nonce": self.nonce
         }, sort_keys=True)
 
-        self.hash = hashlib.sha256(
+        return hashlib.sha256(
             block_data.encode()
         ).hexdigest()
+
 test_block = Block(
     1,
     ["Alice sent 25 ZNV to Bob"],
