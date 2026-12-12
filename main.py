@@ -66,7 +66,15 @@ def transfer(sender, receiver, amount_units):
     transactions.append((sender, receiver, amount_units))
     print("\nSUCCESS: ZNV transferred!")
 
+def show_transactions():
+    print("\n--- ZENVORA TRANSACTION HISTORY ---")
 
+    if not transactions:
+        print("No transactions recorded.")
+        return
+
+    for number, (sender, receiver, amount) in enumerate(transactions, start=1):
+        print(f"{number}. {sender} sent {format_znv(amount)} to {receiver}")#
 print("\nWELCOME TO ZENVORA WALLETS")
 
 show_balances()
@@ -74,3 +82,4 @@ show_balances()
 transfer("Alice", "Bob", 25 * UNITS_PER_COIN)
 
 show_balances()
+show_transactions()
