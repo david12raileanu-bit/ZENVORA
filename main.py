@@ -25,3 +25,52 @@ print("Decimal places:", DECIMAL_PLACES)
 print("Smallest unit:", format_znv(1))
 print("Total smallest units:", f"{MAX_SUPPLY_UNITS:,}")
 print("==============================")
+
+# =================================
+# ZENVORA WALLET SYSTEM (TEST)
+# =================================
+
+wallets = {
+    "Alice": 100 * UNITS_PER_COIN,
+    "Bob": 0
+}
+
+
+def show_balances():
+    print("\n--- ZENVORA WALLET BALANCES ---")
+
+    for name, balance in wallets.items():
+        print(name + ":", format_znv(balance))
+
+
+def transfer(sender, receiver, amount_units):
+
+    if sender not in wallets or receiver not in wallets:
+        print("ERROR: Wallet not found.")
+        return
+
+    if sender == receiver:
+        print("ERROR: Cannot send to the same wallet.")
+        return
+
+    if not isinstance(amount_units, int) or amount_units <= 0:
+        print("ERROR: Invalid amount.")
+        return
+
+    if wallets[sender] < amount_units:
+        print("ERROR: Insufficient balance.")
+        return
+
+    wallets[sender] -= amount_units
+    wallets[receiver] += amount_units
+
+    print("\nSUCCESS: ZNV transferred!")
+
+
+print("\nWELCOME TO ZENVORA WALLETS")
+
+show_balances()
+
+transfer("Alice", "Bob", 25 * UNITS_PER_COIN)
+
+show_balances()
