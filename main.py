@@ -205,4 +205,51 @@ print("Stored block hash:", second_block.hash)
 print(
     "Block valid after mining:",
     validate_block(second_block, test_block)
-)
+# ZENVORA BLOCKCHAIN
+
+class Blockchain:
+
+    def __init__(self):
+        self.chain = []
+
+        genesis = Block(
+            0,
+            ["ZENVORA Genesis Block"],
+            "0" * 64
+        )
+
+        mine_block(genesis)
+        self.chain.append(genesis)
+
+    def add_block(self, transactions):
+        previous = self.chain[-1]
+
+        new_block = Block(
+            len(self.chain),
+            transactions,
+            previous.hash
+        )
+
+        mine_block(new_block)
+        self.chain.append(new_block)
+
+    def is_chain_valid(self):
+        for i in range(len(self.chain)):
+            previous = None if i == 0 else self.chain[i - 1]
+
+            if not validate_block(self.chain[i], previous):
+                return False
+
+        return True
+
+
+# TEST THE ZENVORA BLOCKCHAIN
+
+zenvora_chain = Blockchain()
+
+zenvora_chain.add_block(["Alice sent 10 ZNV to Bob"])
+zenvora_chain.add_block(["Bob sent 3 ZNV to Charlie"])
+
+print("\n--- ZENVORA BLOCKCHAIN TEST ---")
+print("Total blocks:", len(zenvora_chain.chain))
+print("Blockchain valid:", zenvora_chain.is_chain_valid())
