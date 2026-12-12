@@ -83,3 +83,36 @@ transfer("Alice", "Bob", 25 * UNITS_PER_COIN)
 
 show_balances()
 show_transactions()
+# ZENVORA BLOCKCHAIN (TEST)
+
+import hashlib
+import json
+import time
+
+class Block:
+    def __init__(self, number, transactions, previous_hash):
+        self.number = number
+        self.transactions = transactions
+        self.timestamp = time.time()
+        self.previous_hash = previous_hash
+
+        block_data = json.dumps({
+            "number": self.number,
+            "transactions": self.transactions,
+            "timestamp": self.timestamp,
+            "previous_hash": self.previous_hash
+        }, sort_keys=True)
+
+        self.hash = hashlib.sha256(
+            block_data.encode()
+        ).hexdigest()
+test_block = Block(
+    1,
+    ["Alice sent 25 ZNV to Bob"],
+    "0" * 64
+)
+
+print("\n--- ZENVORA BLOCK TEST ---")
+print("Block number:", test_block.number)
+print("Block hash:", test_block.hash)
+print("Previous hash:", test_block.previous_hash)
