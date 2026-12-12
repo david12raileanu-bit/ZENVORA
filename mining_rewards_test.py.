@@ -1,0 +1,56 @@
+
+# ZENVORA MINING REWARDS
+
+MAX_SUPPLY = 20_000_000 * 100_000_000
+INITIAL_REWARD = 40 * 100_000_000
+HALVING_INTERVAL = 250_000
+UNITS_PER_COIN = 100_000_000
+
+
+def format_znv(amount):
+    whole = amount // UNITS_PER_COIN
+    fraction = amount % UNITS_PER_COIN
+    return f"{whole:,}.{fraction:08d} ZNV"
+
+
+def calculate_reward(block_height, total_mined):
+    if block_height < 1:
+        return 0
+
+    if total_mined >= MAX_SUPPLY:
+        return 0
+
+    halvings = (block_height - 1) // HALVING_INTERVAL
+
+    reward = INITIAL_REWARD >> halvings
+
+    remaining_supply = MAX_SUPPLY - total_mined
+
+    return min(reward, remaining_supply)
+
+
+# Test the reward schedule
+print("--- ZENVORA MINING REWARDS ---")
+
+test_heights = [
+    1,
+    250_000,
+    250_001,
+    500_001,
+    750_001,
+    1_000_001,
+    1_250_001
+]
+
+for height in test_heights:
+    reward = calculate_reward(height, 0)
+    print("Block:", height)
+    print("Reward:", format_znv(reward))
+    print()
+
+print("Maximum supply:", format_znv(MAX_SUPPLY))
+
+# Test the maximum supply protection
+final_reward = calculate_reward(1, MAX_SUPPLY)
+
+print("Reward when supply is full:", format_znv(final_reward))
